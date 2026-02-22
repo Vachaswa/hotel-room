@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Airbnb Clone{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, rgba(255, 56, 92, 0.1) 0%, rgba(102, 126, 234, 0.1) 100%);
+        padding: 3rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 3rem;
+        text-align: center;
+        border: 2px solid rgba(255, 56, 92, 0.2);
+    }
+    .hero h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    .hero p {
+        font-size: 1.1rem;
+        color: #666;
+        margin-bottom: 2rem;
+    }
+    .search-box {
+        display: flex;
+        gap: 1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    .search-box input {
+        flex: 1;
+        padding: 1rem;
+        border: 2px solid #ff385c;
+        border-radius: 8px;
+        font-size: 1.1rem;
+    }
+    .search-box button {
+        padding: 1rem 2rem;
+        background: linear-gradient(135deg, #ff385c 0%, #ff5577 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 4px 15px rgba(255, 56, 92, 0.3);
+        transition: all 0.3s ease;
+    }
+    .search-box button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 56, 92, 0.4);
+    }
+    .city-section {
+        margin-bottom: 4rem;
+    }
+    .city-title {
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        color: #333;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #ff385c;
+        display: inline-block;
+    }
+    .properties-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    .property-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    .property-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    }
+    .property-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+    }
+    .property-content {
+        padding: 1.5rem;
+    }
+    .property-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    .property-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+        color: #666;
+    }
+    .property-description {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 1rem;
+        line-height: 1.5;
+    }
+    .amenities-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    .amenity-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .property-price {
+        color: #ff385c;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    .book-btn {
+        width: 100%;
+        padding: 0.9rem;
+        background: linear-gradient(135deg, #ff385c 0%, #ff5577 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 56, 92, 0.3);
+    }
+    .book-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 56, 92, 0.4);
+    }
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    .empty-state h2 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+    .empty-state p {
+        font-size: 1.1rem;
+        color: #666;
+        margin-bottom: 2rem;
+    }
+</style>
+
+<div class="hero">
+    <h1>🏠 Find Your Perfect Stay</h1>
+    <p>Discover amazing places to stay and explore nearby locations</p>
+    
+    <form method="GET" class="search-box">
+        <input type="text" name="city" placeholder="Search by city..." value="{{ searched_city }}" required>
+        <button type="submit">🔍 Search</button>
+    </form>
+    {% if searched_city %}
+        <p style="margin-top: 1rem; color: #666;">
+            Searching for: <strong>{{ searched_city }}</strong> 
+            <a href="/" style="color: #ff385c; text-decoration: none; margin-left: 1rem;">Clear search</a>
+        </p>
+    {% endif %}
+</div>
+
+{% if has_properties %}
+    {% for section_title, properties_list in properties_dict.items %}
+        {% if properties_list %}
+            <div class="city-section">
+                <h2 class="city-title">{{ section_title }}</h2>
+                
+                <div class="properties-grid">
+                    {% for property in properties_list %}
+                        <div class="property-card">
+                            {% if property.image %}
+                                <img src="{{ property.image.url }}" alt="{{ property.title }}" class="property-image">
+                            {% else %}
+                                <div class="property-image"></div>
+                            {% endif %}
+                            
+                            <div class="property-content">
+                                <h3 class="property-title">{{ property.title }}</h3>
+                                
+                                <div class="property-meta">
+                                    <span>📍 {{ property.city }}</span>
+                                    <span>🏠 {{ property.no_of_rooms }} Room{{ property.no_of_rooms|pluralize }}</span>
+                                </div>
+                                
+                                <p class="property-description">{{ property.description|truncatewords:12 }}</p>
+                                
+                                <div class="amenities-badges">
+                                    {% if property.ac %}<span class="amenity-badge">❄️ AC</span>{% endif %}
+                                    {% if property.freezer %}<span class="amenity-badge">🧊 Freezer</span>{% endif %}
+                                    {% if property.oven %}<span class="amenity-badge">🔥 Oven</span>{% endif %}
+                                    {% if property.washing_machine %}<span class="amenity-badge">🧹 Washing</span>{% endif %}
+                                    {% if property.geyser %}<span class="amenity-badge">💧 Geyser</span>{% endif %}
+                                </div>
+                                
+                                <div class="property-price">₹{{ property.price }}<span style="font-size: 0.7rem; color: #666;"> / night</span></div>
+                                
+                                <a href="{% url 'book_property' property.pk %}" class="book-btn">Book Now →</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <h2>😕 No Properties Found</h2>
+        <p>
+            {% if searched_city %}
+                No properties available in "{{ searched_city }}" at the moment.
+            {% else %}
+                No properties available at the moment.
+            {% endif %}
+        </p>
+        {% if not searched_city %}
+            <p style="font-size: 1rem; color: #999;">Come back soon to find amazing stays!</p>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

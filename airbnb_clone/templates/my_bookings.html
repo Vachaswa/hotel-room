@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings - Airbnb Clone{% endblock %}
+
+{% block content %}
+<style>
+    .bookings-container {
+        max-width: 1000px;
+        margin: 3rem auto;
+    }
+    .bookings-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+    .bookings-header h1 {
+        margin: 0;
+        font-size: 2.5rem;
+    }
+    .bookings-header p {
+        opacity: 0.9;
+        margin-top: 0.5rem;
+    }
+    .empty-state {
+        background: white;
+        padding: 4rem 2rem;
+        border-radius: 16px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+    }
+    .empty-state h2 {
+        color: #333;
+        margin-bottom: 1rem;
+    }
+    .empty-state p {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+    .browse-btn {
+        display: inline-block;
+        padding: 0.8rem 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .browse-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    .bookings-table {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+    .table-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    .table-header th {
+        padding: 1.5rem;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+    .table-body td {
+        padding: 1.5rem;
+        border-top: 1px solid #eee;
+        vertical-align: middle;
+    }
+    .table-body tr {
+        transition: background-color 0.3s ease;
+    }
+    .table-body tr:hover {
+        background-color: #f8f9fa;
+    }
+    .property-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 1.05rem;
+    }
+    .date-info {
+        color: #666;
+        font-size: 0.95rem;
+    }
+    .price-value {
+        font-weight: 700;
+        color: #ff385c;
+        font-size: 1.1rem;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        color: #667eea;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="bookings-container">
+    <div class="bookings-header">
+        <h1>📅 My Bookings</h1>
+        <p>Track and manage your reservations</p>
+    </div>
+
+    {% if bookings %}
+        <div class="bookings-table">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead class="table-header">
+                    <tr>
+                        <th>🏠 Property</th>
+                        <th>📍 Location</th>
+                        <th>🗓️ Check-in</th>
+                        <th>🗓️ Check-out</th>
+                        <th style="text-align: right;">💰 Total Price</th>
+                    </tr>
+                </thead>
+                <tbody class="table-body">
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>
+                                <div class="property-name">{{ booking.property.title }}</div>
+                            </td>
+                            <td>
+                                <div class="date-info">📍 {{ booking.property.city }}</div>
+                            </td>
+                            <td>
+                                <div class="date-info">{{ booking.check_in|date:"M d, Y" }}</div>
+                            </td>
+                            <td>
+                                <div class="date-info">{{ booking.check_out|date:"M d, Y" }}</div>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="price-value">₹{{ booking.total_price }}</div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🏠</div>
+            <h2>No Bookings Yet</h2>
+            <p>Start exploring properties and book your next stay!</p>
+            <a href="/" class="browse-btn">🔍 Browse Properties</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

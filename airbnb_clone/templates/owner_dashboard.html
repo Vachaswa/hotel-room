@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Owner Dashboard - Airbnb Clone{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #ff385c 0%, #ff5577 100%);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 16px;
+        margin-bottom: 3rem;
+    }
+    .dashboard-header h1 {
+        font-size: 2.2rem;
+        margin: 0 0 1rem 0;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        border-top: 4px solid #ff385c;
+        transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #ff385c;
+        margin: 1rem 0;
+    }
+    .stat-label {
+        font-size: 0.95rem;
+        color: #666;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .section-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .properties-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    .property-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+    .property-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    }
+    .property-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .property-info {
+        padding: 1.5rem;
+    }
+    .property-info h3 {
+        margin: 0 0 0.5rem 0;
+        color: #333;
+        font-size: 1.1rem;
+    }
+    .property-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+    .property-price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #ff385c;
+    }
+    .bookings-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    .bookings-table thead {
+        background: linear-gradient(135deg, #ff385c 0%, #ff5577 100%);
+        color: white;
+    }
+    .bookings-table th {
+        padding: 1.5rem;
+        text-align: left;
+        font-weight: 600;
+    }
+    .bookings-table td {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .bookings-table tbody tr:hover {
+        background-color: #f9f9f9;
+    }
+    .bookings-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .empty-message {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: white;
+        border-radius: 12px;
+        color: #666;
+    }
+</style>
+
+<div class="dashboard-header">
+    <h1>📊 Your Dashboard</h1>
+    <p>Manage your properties and track your earnings</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Properties</div>
+        <div class="stat-number">{{ properties.count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-number">{{ bookings.count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Earnings</div>
+        <div class="stat-number" style="font-size: 1.8rem;">₹{{ total_earning }}</div>
+    </div>
+</div>
+
+<h2 class="section-title">🏠 Your Properties</h2>
+{% if properties %}
+    <div class="properties-grid">
+        {% for property in properties %}
+            <div class="property-card">
+                {% if property.image %}
+                    <img src="{{ property.image.url }}" alt="{{ property.title }}" class="property-image">
+                {% else %}
+                    <div class="property-image"></div>
+                {% endif %}
+                <div class="property-info">
+                    <h3>{{ property.title }}</h3>
+                    <div class="property-meta">
+                        <span>📍 {{ property.city }}</span>
+                        <span>🏠 {{ property.no_of_rooms }} Rooms</span>
+                    </div>
+                    <div class="property-price">₹{{ property.price }}/night</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-message">
+        <p style="font-size: 1.1rem; margin-bottom: 1rem;">You haven't listed any properties yet.</p>
+        <a href="{% url 'add_property' %}" class="btn" style="display: inline-block;">➕ Add Your First Property</a>
+    </div>
+{% endif %}
+
+<h2 class="section-title">📅 Recent Bookings</h2>
+{% if bookings %}
+    <table class="bookings-table">
+        <thead>
+            <tr>
+                <th>👤 Guest</th>
+                <th>📍 Property</th>
+                <th>📅 Dates</th>
+                <th style="text-align: right;">💰 Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+                <tr>
+                    <td><strong>{{ booking.guest.username }}</strong></td>
+                    <td>{{ booking.property.title }}</td>
+                    <td>
+                        <small>
+                            {{ booking.check_in }}<br>
+                            <span style="color: #666;">to {{ booking.check_out }}</span>
+                        </small>
+                    </td>
+                    <td style="text-align: right; font-weight: 700; color: #ff385c;">₹{{ booking.total_price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="empty-message">
+        <p>No bookings yet. When guests book your properties, they'll appear here.</p>
+    </div>
+{% endif %}
+{% endblock %}

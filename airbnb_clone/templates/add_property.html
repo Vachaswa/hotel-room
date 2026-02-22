@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Property - Airbnb Clone{% endblock %}
+
+{% block content %}
+<style>
+    .form-container {
+        max-width: 700px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+    }
+    .form-header {
+        background: linear-gradient(135deg, #ff385c 0%, #ff5577 100%);
+        color: white;
+        padding: 3rem 2rem;
+        text-align: center;
+    }
+    .form-header h2 {
+        font-size: 2rem;
+        margin: 0;
+    }
+    .form-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.9;
+    }
+    .form-body {
+        padding: 3rem 2rem;
+    }
+    .form-section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 2rem 0 1.5rem 0;
+        color: #333;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #667eea;
+    }
+    .form-section-title:first-child {
+        margin-top: 0;
+    }
+    .checkbox-group {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        font-weight: 500;
+        color: #333;
+        transition: all 0.2s ease;
+    }
+    .checkbox-label:hover {
+        color: #ff385c;
+    }
+    .checkbox-label:last-child {
+        margin-bottom: 0;
+    }
+    .checkbox-label input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+        margin-right: 1rem;
+        cursor: pointer;
+        accent-color: #ff385c;
+    }
+    .submit-btn {
+        width: 100%;
+        padding: 1.2rem;
+        background: linear-gradient(135deg, #ff385c 0%, #ff5577 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 4px 15px rgba(255, 56, 92, 0.3);
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 56, 92, 0.4);
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-header">
+        <h2>🏠 Add Your Property</h2>
+        <p>List your property and start earning!</p>
+    </div>
+    
+    <div class="form-body">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <h3 class="form-section-title">📋 Basic Information</h3>
+            
+            <div class="form-group">
+                <label for="title">Property Title</label>
+                <input type="text" id="title" name="title" placeholder="e.g., Cozy Apartment in Downtown" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" placeholder="e.g., Mumbai, Bangalore, Delhi" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="price">Price per Night (₹)</label>
+                <input type="number" id="price" name="price" step="0.01" placeholder="e.g., 2500" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" placeholder="Describe your property in detail..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="image">Property Image</label>
+                <input type="file" id="image" name="image" accept="image/*" required>
+                <small style="color: #666; display: block; margin-top: 0.5rem;">Upload a high-quality image of your property</small>
+            </div>
+
+            <h3 class="form-section-title">🛏️ Rooms & Amenities</h3>
+            
+            <div class="form-group">
+                <label for="no_of_rooms">Number of Rooms</label>
+                <input type="number" id="no_of_rooms" name="no_of_rooms" value="1" min="1" required>
+            </div>
+
+            <h3 class="form-section-title">✨ Facilities</h3>
+            
+            <div class="checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="ac" value="on">
+                    <span>❄️ Air Conditioning (AC)</span>
+                </label>
+                
+                <label class="checkbox-label">
+                    <input type="checkbox" name="freezer" value="on">
+                    <span>🧊 Freezer</span>
+                </label>
+                
+                <label class="checkbox-label">
+                    <input type="checkbox" name="oven" value="on">
+                    <span>🔥 Oven</span>
+                </label>
+                
+                <label class="checkbox-label">
+                    <input type="checkbox" name="washing_machine" value="on">
+                    <span>🧹 Washing Machine</span>
+                </label>
+                
+                <label class="checkbox-label">
+                    <input type="checkbox" name="geyser" value="on">
+                    <span>💧 Water Heater (Geyser)</span>
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label for="amenities">Other Amenities</label>
+                <textarea id="amenities" name="amenities" placeholder="WiFi, Kitchen, TV, Parking, etc." style="min-height: 80px;"></textarea>
+                <small style="color: #666; display: block; margin-top: 0.5rem;">Separate multiple amenities with commas</small>
+            </div>
+            
+            <button type="submit" class="submit-btn">✨ Add Property</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
