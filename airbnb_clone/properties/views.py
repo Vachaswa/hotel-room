@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from .models import Property
 from datetime import date
 from django.db.models import Q
@@ -45,11 +46,77 @@ def home(request):
             city_props = all_properties.filter(city=c)
             properties_dict[f'📍 {c}'] = list(city_props)
     
+    # Prepare coordinates list for map (only properties with coords)
+    properties_with_coords = []
+    for p in Property.objects.exclude(id__in=booked_property_ids).exclude(latitude__isnull=True).exclude(longitude__isnull=True):
+        if p.latitude and p.longitude:
+            properties_with_coords.append({
+                'id': p.id,
+                'title': p.title,
+                'city': p.city,
+                'price': str(p.price),
+                'latitude': float(p.latitude),
+                'longitude': float(p.longitude),
+                'image': p.image.url if p.image else None,
+                'url': f"/book/{p.id}/",
+            })
+
     return render(request, 'home.html', {
         'properties_dict': properties_dict,
         'searched_city': city,
-        'has_properties': any(properties_dict.values())
+        'has_properties': any(properties_dict.values()),
+        'properties_with_coords': properties_with_coords,
     })
+
+
+def nearby_properties(request):
+    """Return JSON list of properties near provided lat/lon (radius in km)."""
+    import json
+    from math import radians, cos, sin, asin, sqrt
+
+    try:
+        lat = float(request.GET.get('lat'))
+        lon = float(request.GET.get('lon'))
+    except (TypeError, ValueError):
+        return JsonResponse({'error': 'lat and lon required'}, status=400)
+
+    radius_km = float(request.GET.get('radius', 50))
+
+    # Exclude properties with future bookings
+    from bookings.models import Booking
+    today = date.today()
+    booked_property_ids = Booking.objects.filter(check_out__gt=today).values_list('property_id', flat=True)
+
+    def haversine(lat1, lon1, lat2, lon2):
+        # convert decimal degrees to radians
+        lat1, lon1, lat2, lon2 = map(radians, [lat1, lon1, lat2, lon2])
+        dlon = lon2 - lon1
+        dlat = lat2 - lat1
+        a = sin(dlat/2)**2 + cos(lat1) * cos(lat2) * sin(dlon/2)**2
+        c = 2 * asin(sqrt(a))
+        km = 6371 * c
+        return km
+
+    props = Property.objects.exclude(id__in=booked_property_ids).exclude(latitude__isnull=True).exclude(longitude__isnull=True)
+    result = []
+    for p in props:
+        try:
+            dist = haversine(lat, lon, float(p.latitude), float(p.longitude))
+        except Exception:
+            continue
+        if dist <= radius_km:
+            result.append({
+                'id': p.id,
+                'title': p.title,
+                'city': p.city,
+                'price': str(p.price),
+                'latitude': float(p.latitude),
+                'longitude': float(p.longitude),
+                'distance_km': round(dist, 2),
+                'image': p.image.url if p.image else None,
+            })
+
+    return JsonResponse({'properties': result})
 
 @login_required
 def add_property(request):

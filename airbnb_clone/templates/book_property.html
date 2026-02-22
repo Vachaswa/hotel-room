@@ -258,7 +258,7 @@
 </div>
 
 <script>
-    const pricePerNight = {{ property.price }};
+    const pricePerNight = parseFloat('{{ property.price|default:0 }}') || 0;
     const checkInInput = document.getElementById('check_in');
     const checkOutInput = document.getElementById('check_out');
     const totalPriceEl = document.getElementById('total-price');

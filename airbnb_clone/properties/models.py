@@ -11,6 +11,9 @@ class Property(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.TextField()
     image = models.ImageField(upload_to='property_images/')
+    # Optional coordinates for map features
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     
     # Amenities
     no_of_rooms = models.IntegerField(default=1, help_text="Number of rooms")

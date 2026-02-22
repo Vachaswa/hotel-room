@@ -51,6 +51,8 @@
         transform: translateY(-2px);
         box-shadow: 0 6px 20px rgba(255, 56, 92, 0.4);
     }
+    /* Map container */
+    #map { height: 400px; width: 100%; margin-bottom: 2rem; border-radius: 12px; }
     .city-section {
         margin-bottom: 4rem;
     }
@@ -183,6 +185,20 @@
     {% endif %}
 </div>
 
+<div style="max-width: 1000px; margin: 0 auto 2rem; display:flex; gap:1rem; align-items:center;">
+    <button id="near-me-btn" class="book-btn" style="width:auto; padding:0.8rem 1rem;">📍 Near Me</button>
+    <select id="radius-select" style="padding:0.6rem; border-radius:8px;">
+        <option value="5">5 km</option>
+        <option value="10">10 km</option>
+        <option value="25">25 km</option>
+        <option value="50" selected>50 km</option>
+        <option value="100">100 km</option>
+    </select>
+</div>
+
+<!-- Map -->
+<div id="map"></div>
+
 {% if has_properties %}
     {% for section_title, properties_list in properties_dict.items %}
         {% if properties_list %}
@@ -241,4 +257,52 @@
         {% endif %}
     </div>
 {% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Leaflet JS/CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+e2kGkXwD5fNw8EaY6T6w4fQb6bqgRjvY1tWv+gPo=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-o9N1j8bM0q0j8yH3jv8PzW6q2b6v1g3GfQz5d3S6s+8=" crossorigin=""></script>
+
+<script>
+const properties = {{ properties_with_coords|safe }};
+
+function initMap(){
+    const map = L.map('map').setView([20.5937,78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+    }).addTo(map);
+
+    const markers = L.layerGroup().addTo(map);
+
+    function addMarker(p){
+        const marker = L.marker([p.latitude, p.longitude]).addTo(markers);
+        const popupHtml = `<strong>${p.title}</strong><br>${p.city}<br>₹${p.price}/night<br><a href='${p.url}'>Book</a>`;
+        marker.bindPopup(popupHtml);
+    }
+
+    properties.forEach(addMarker);
+
+    document.getElementById('near-me-btn').addEventListener('click', ()=>{
+        if(!navigator.geolocation){ alert('Geolocation not supported'); return; }
+        navigator.geolocation.getCurrentPosition(pos=>{
+            const lat = pos.coords.latitude; const lon = pos.coords.longitude;
+            const radius = document.getElementById('radius-select').value;
+            fetch(`/nearby/?lat=${lat}&lon=${lon}&radius=${radius}`).then(r=>r.json()).then(data=>{
+                markers.clearLayers();
+                if(data.properties.length===0){ alert('No properties found nearby.'); }
+                data.properties.forEach(p=>{
+                    addMarker(p);
+                });
+                if(data.properties.length>0){
+                    const first = data.properties[0];
+                    map.setView([first.latitude, first.longitude], 12);
+                }
+            }).catch(err=>{ console.error(err); alert('Error fetching nearby properties'); });
+        }, err=>{ alert('Unable to get location: '+err.message); });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initMap);
+</script>
 {% endblock %}
